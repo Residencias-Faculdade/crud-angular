@@ -20,6 +20,8 @@ interface AppliedSource {
   format: SchemaFormat;
 }
 
+const LAB_DRAFT_KEY = 'apicenter:draft:crud-lab';
+
 @Component({
   selector: 'app-crud-lab',
   imports: [
@@ -99,7 +101,12 @@ export class CrudLabComponent {
     return payload ? JSON.stringify(payload, null, 2) : null;
   });
 
+  private rascunhoPayload: Record<string, unknown> | null = null;
+  private rascunhoRestaurado = false;
+
   constructor() {
+    this.restaurarRascunhoLab();
+
     effect(() => {
       const form = this.form();
 
@@ -108,6 +115,72 @@ export class CrudLabComponent {
       this.submittedPayload.set(null);
       this.copyState.set('idle');
     });
+
+    effect(() => {
+      const form = this.form();
+
+      if (!form || this.rascunhoRestaurado) return;
+
+      this.rascunhoRestaurado = true;
+      const payload = this.rascunhoPayload;
+      this.rascunhoPayload = null;
+
+      if (payload) {
+        form.patchValue(payload as never, { emitEvent: true });
+      }
+    });
+  }
+
+  private restaurarRascunhoLab(): void {
+    try {
+      const raw = localStorage.getItem(LAB_DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as {
+        draft?: string;
+        format?: SchemaFormat;
+        applied?: AppliedSource;
+        payload?: Record<string, unknown>;
+      };
+      if (typeof draft.draft === 'string') {
+        this.draft.set(draft.draft);
+      }
+      if (draft.format === 'json' || draft.format === 'yaml') {
+        this.format.set(draft.format);
+      }
+      if (
+        draft.applied &&
+        typeof draft.applied.source === 'string' &&
+        (draft.applied.format === 'json' || draft.applied.format === 'yaml')
+      ) {
+        this.applied.set({ ...draft.applied });
+      }
+      if (draft.payload && typeof draft.payload === 'object') {
+        this.rascunhoPayload = draft.payload;
+      }
+    } catch {
+      void 0;
+    }
+  }
+
+  private salvarRascunhoLab(): void {
+    try {
+      localStorage.setItem(
+        LAB_DRAFT_KEY,
+        JSON.stringify({
+          draft: this.draft(),
+          format: this.format(),
+          applied: this.applied(),
+          payload: this.payload(),
+        }),
+      );
+    } catch {
+      void 0;
+    }
+  }
+
+  protected onDraftChange(source: string): void {
+    this.draft.set(source);
+    this.salvarRascunhoLab();
   }
 
   protected selectSample(sample: SchemaSample): void {
@@ -117,6 +190,8 @@ export class CrudLabComponent {
     this.applied.set({ source: sample.source, format: sample.format });
     this.selectedPath.set(null);
     this.activeTab.set('form');
+    this.rascunhoPayload = null;
+    this.salvarRascunhoLab();
   }
 
   protected restoreDraft(): void {
@@ -126,6 +201,7 @@ export class CrudLabComponent {
 
     this.draft.set(sample.source);
     this.format.set(sample.format);
+    this.salvarRascunhoLab();
   }
 
   protected selectFormat(format: SchemaFormat): void {
@@ -143,6 +219,7 @@ export class CrudLabComponent {
     this.applied.set({ source: this.draft(), format: this.format() });
     this.selectedPath.set(null);
     this.copyState.set('idle');
+    this.salvarRascunhoLab();
   }
 
   protected selectTab(tab: LabTab): void {
@@ -164,6 +241,7 @@ export class CrudLabComponent {
     this.payload.set(payload);
     this.rootValue.set(form ? form.getRawValue() : {});
     this.copyState.set('idle');
+    this.salvarRascunhoLab();
   }
 
   protected onSubmitted(payload: Record<string, unknown>): void {

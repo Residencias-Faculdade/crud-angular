@@ -78,7 +78,7 @@
       [format]="format()"
       [issues]="issues()"
       [schema]="schema()"
-      (draftChange)="draft.set($event)"
+      (draftChange)="onDraftChange($event)"
       (formatChange)="selectFormat($event)"
       (apply)="applyDraft()"
       (restore)="restoreDraft()"

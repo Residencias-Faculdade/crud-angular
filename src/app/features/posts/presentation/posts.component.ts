@@ -12,6 +12,9 @@ import { Post } from '../domain/post.model';
 import { ConfirmModalComponent } from '../../../shared/components/modal/confirm-modal.component';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 
+const NEW_POST_DRAFT_KEY = 'apicenter:draft:post-new';
+const EDIT_POST_DRAFT_KEY = 'apicenter:draft:post-edit';
+
 @Component({
   selector: 'app-posts',
   imports: [ConfirmModalComponent, PaginationComponent],
@@ -47,20 +50,90 @@ export class PostsComponent {
       : '';
   });
 
+  constructor() {
+    this.restaurarRascunhos();
+  }
+
+  private restaurarRascunhos(): void {
+    try {
+      const novo = localStorage.getItem(NEW_POST_DRAFT_KEY);
+      if (novo) {
+        const draft = JSON.parse(novo) as { title?: string; body?: string };
+        if (typeof draft.title === 'string') this.newTitle.set(draft.title);
+        if (typeof draft.body === 'string') this.newBody.set(draft.body);
+      }
+      const edicao = localStorage.getItem(EDIT_POST_DRAFT_KEY);
+      if (edicao) {
+        const draft = JSON.parse(edicao) as { id?: number; title?: string; body?: string };
+        if (typeof draft.title === 'string') this.editTitle.set(draft.title);
+        if (typeof draft.body === 'string') this.editBody.set(draft.body);
+        if (draft.id != null) this.editingId.set(Number(draft.id));
+      }
+    } catch {
+      void 0;
+    }
+  }
+
+  private salvarRascunhoNovo(): void {
+    try {
+      localStorage.setItem(
+        NEW_POST_DRAFT_KEY,
+        JSON.stringify({ title: this.newTitle(), body: this.newBody() }),
+      );
+    } catch {
+      void 0;
+    }
+  }
+
+  private salvarRascunhoEdicao(): void {
+    try {
+      localStorage.setItem(
+        EDIT_POST_DRAFT_KEY,
+        JSON.stringify({
+          id: this.editingId(),
+          title: this.editTitle(),
+          body: this.editBody(),
+        }),
+      );
+    } catch {
+      void 0;
+    }
+  }
+
+  private limparRascunhoNovo(): void {
+    try {
+      localStorage.removeItem(NEW_POST_DRAFT_KEY);
+    } catch {
+      void 0;
+    }
+  }
+
+  private limparRascunhoEdicao(): void {
+    try {
+      localStorage.removeItem(EDIT_POST_DRAFT_KEY);
+    } catch {
+      void 0;
+    }
+  }
+
   protected onNewTitleInput(event: Event): void {
     this.newTitle.set(inputValue(event));
+    this.salvarRascunhoNovo();
   }
 
   protected onNewBodyInput(event: Event): void {
     this.newBody.set(inputValue(event));
+    this.salvarRascunhoNovo();
   }
 
   protected onEditTitleInput(event: Event): void {
     this.editTitle.set(inputValue(event));
+    this.salvarRascunhoEdicao();
   }
 
   protected onEditBodyInput(event: Event): void {
     this.editBody.set(inputValue(event));
+    this.salvarRascunhoEdicao();
   }
 
   protected createPost(): void {
@@ -69,18 +142,21 @@ export class PostsComponent {
     this.store.create({ title: this.newTitle(), body: this.newBody() });
     this.newTitle.set('');
     this.newBody.set('');
+    this.limparRascunhoNovo();
   }
 
   protected startEdit(post: Post): void {
     this.editingId.set(post.id);
     this.editTitle.set(post.title);
     this.editBody.set(post.body);
+    this.salvarRascunhoEdicao();
   }
 
   protected cancelEdit(): void {
     this.editingId.set(null);
     this.editTitle.set('');
     this.editBody.set('');
+    this.limparRascunhoEdicao();
   }
 
   protected saveEdit(): void {
