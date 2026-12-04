@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  color: #111827;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.mfe-posts {
+  display: block;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 8px 32px;
+}
+
+.mfe-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 auto 16px;
+  background: #f1f5f9;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.mfe-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mfe-tab:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.mfe-tab.active {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+
+.mfe-panel {
+  display: block;
+}
+
+@media (max-width: 520px) {
+  .mfe-tabs {
+    width: 100%;
+  }
+
+  .mfe-tab {
+    flex: 1;
+    text-align: center;
+  }
+}

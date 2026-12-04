@@ -4,7 +4,7 @@ import { createCustomElement } from '@angular/elements';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 import { KeycloakService } from './app/core/auth/keycloak.service';
-import { PostsComponent } from './app/features/posts/presentation/posts.component';
+import { PostsWebComponent } from './app/web-component/posts-web-component';
 import { environment } from './environments/environment';
 
 const ELEMENT_NAME = 'posts-crud';
@@ -25,7 +25,7 @@ async function defineElement(): Promise<void> {
       .catch(() => false);
   }
 
-  const element = createCustomElement(PostsComponent, { injector: application.injector });
+  const element = createCustomElement(PostsWebComponent, { injector: application.injector });
 
   customElements.define(ELEMENT_NAME, element);
 }

@@ -113,3 +113,13 @@ npm run build
 ```
 
 O artefato fica em `dist/posts-crud/browser` e e servido pelo Nginx no container.
+
+## Abas no modo Web Component
+
+Ao ser embarcado na shell, o elemento `<posts-crud>` usa `PostsWebComponent`
+(`src/app/web-component/`) como borda e expõe as duas rotas como abas:
+
+- **Lista de posts** -> `PostsComponent` (rota `/posts`)
+- **Laboratório** -> `CrudLabComponent` (rota `/lab`)
+
+O modo standalone continua roteado normalmente por `app.routes.ts`.
